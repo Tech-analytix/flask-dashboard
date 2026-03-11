@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Work Status Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth-api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* Inline critical styles to ensure they work */
+        .user-management-btn {
+            background-color: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        /* Dashboard layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header with user info -->
+    <div class="top-header">
+        <div class="user-info">
+            <span id="userName">User Name</span>
+            <span class="user-role" id="userRole">Role</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1 style="margin: 0;">Client Work Status</h1>
+            <a href="user-management.html" class="user-management-btn" id="userMgmtBtn">
+                User Management
+            </a>
+        </div>
+
+        <!-- Add Client Button (Admin and Worker only) -->
+        <div class="worker-admin-only" style="margin-bottom: 20px;">
+            <button id="addClientBtn" class="btn-success">+ Add New Client</button>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="startDate">Start Date:</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="filter-group">
+                <label for="endDate">End Date:</label>
+                <input type="date" id="endDate">
+            </div>
+            <div class="filter-group">
+                <label for="statusFilter">Status:</label>
+                <select id="statusFilter">
+                    <option value="all">All</option>
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Resubmitted">Resubmitted</option>
+                </select>
+            </div>
+            <button id="filterBtn" class="btn-primary">Apply Filter</button>
+            <button id="resetBtn" class="btn-secondary">Reset</button>
+        </div>
+
+        <!-- Dashboard Layout: Table + Pie Chart -->
+        <div class="dashboard-layout">
+            <!-- Table Section -->
+            <div class="table-container">
+                <table id="clientTable">
+                    <thead>
+                        <tr>
+                            <th>Client Name</th>
+                            <th>Vendor</th>
+                            <th>Progress %</th>
+                            <th>Work Status</th>
+                            <th>Work Start Date</th>
+                            <th>Submission Date</th>
+                            <th>Certificate Issues</th>
+                            <th>Expiry Date</th>
+                            <th class="admin-only">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pie Chart Section -->
+            <div class="chart-container">
+                <h3 style="display: flex; justify-content: center;">Current Status Overview</h3>
+                <div class="chart-wrapper">
+                    <canvas id="statusPieChart"></canvas>
+                </div>
+                <div id="statusStats" style="margin-top: 20px; font-size: 14px;">
+                    <!-- Status statistics will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Client Modal - SIMPLIFIED (No auto-calculated fields) -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeClientModal()">&times;</span>
+            <h2 id="modalTitle">Add New Client</h2>
+
+            <form id="clientForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clientName">Client Name *</label>
+                        <input type="text" id="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vendor">Vendor *</label>
+                        <select id="vendor" required>
+                            <option value="">Select Vendor</option>
+                            <option value="ARAMCO">ARAMCO</option>
+                            <option value="SABIC">SABIC</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location">
+                </div>
+
+                <div class="form-group">
+                    <label for="quickNotes">Quick Notes</label>
+                    <textarea id="quickNotes" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="date" id="expiryDate">
+                </div>
+
+                <button type="submit" class="btn-success">Save Client</button>
+                <button type="button" class="btn-secondary" onclick="closeClientModal()">Cancel</button>
+
+                <div id="formMessage" class="success-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="dashboard-api.js"></script>
+
+    <!-- Inline script to ensure button shows for admin -->
+    <script>
+        // Add this right after page loads to ensure it runs
+        (function () {
+            // Wait for DOM and auth to be ready
+            setTimeout(function () {
+                const currentUser = getCurrentUser();
+                if (currentUser) {
+                    document.body.classList.add('role-' + currentUser.role);
+                }
+            }, 100);
+        })();
+    </script>
+</body>
+
+</html>

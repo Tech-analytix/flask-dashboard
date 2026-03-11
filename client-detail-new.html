@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Details</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth-api.js"></script>
+</head>
+
+<body>
+    <div class="top-header">
+        <div class="user-info">
+            <span id="userName">User Name</span>
+            <span class="user-role" id="userRole">Role</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="detail-container">
+        <div class="back-button">
+            <a href="dashboard-new.html" class="back-link">← Back to Dashboard</a>
+        </div>
+
+        <div class="client-header">
+            <h1 id="clientName">Client Name</h1>
+            <button id="checklistBtn" class="btn-secondary worker-admin-only" onclick="openChecklist()"
+                style="margin-left: 20px;">📋 View CCC Checklist</button>
+        </div>
+
+        <h2 class="section-title">Control Progress</h2>
+
+        <div class="project-actions worker-admin-only" id="projectActions"></div>
+        <div id="projectStatusMessage"
+            style="margin: 15px 0; padding: 10px; background: #f0f0f0; border-radius: 5px; display: none;"></div>
+
+        <div id="controlsContainer" style="display: none;">
+            <div class="worker-admin-only" style="margin: 15px 0;">
+                <a href="#" class="pending-link" id="pendingLink">Show all Pending works</a>
+                <a href="#" class="pending-link" id="showAllLink" style="display:none; margin-left: 15px;">Show all
+                    works</a>
+            </div>
+
+            <div class="table-container">
+                <table class="controls-table">
+                    <thead>
+                        <tr>
+                            <th>Control No</th>
+                            <th>Control Name</th>
+                            <th>Assigned To</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="controlsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="worker-admin-only" style="margin-top: 40px;">
+                <h3 style="color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 10px;">Auditor call Status
+                </h3>
+                <div class="table-container" style="margin-top: 20px;">
+                    <table class="controls-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Control</th>
+                                <th style="width: 25%;">Status</th>
+                                <th style="width: 35%;">Remarks</th>
+                                <th style="width: 15%;">Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="specialControlsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="worker-admin-only" style="margin-top: 30px;">
+                <h3>Additional Purchases</h3>
+                <button id="addAdditionalControlBtn" class="add-control-btn" style="display:none;">+ Add Additional
+                    Purchase</button>
+
+                <div class="table-container" id="additionalControlsContainer" style="display:none; margin-top: 15px;">
+                    <table class="controls-table">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Type</th>
+                                <th>Our Price</th>
+                                <th>Selling Price</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Invoice</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="additionalControlsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 40px;">Client Information</h2>
+        <div class="client-info" id="clientInfo"></div>
+
+        <div class="section-title-row">
+            <h2 class="section-title" style="margin:0; border:none;">Point of Contact (POC)</h2>
+            <button id="addPocBtn" class="add-poc-btn worker-admin-only" style="display:none;">+ Add POC</button>
+        </div>
+        <div class="poc-section" id="pocSection"></div>
+
+        <div class="worker-admin-only">
+            <h2 class="section-title">Location <button onclick="editLocation()" class="btn-edit"
+                    style="margin-left: 10px;">Edit</button></h2>
+            <p id="location" style="font-size: 16px; color: #555; margin-bottom: 20px;"></p>
+
+            <h2 class="section-title">Quick Notes <button onclick="editQuickNotes()" class="btn-edit"
+                    style="margin-left: 10px;">Edit</button></h2>
+            <p id="quickNotes" style="font-size: 16px; color: #555; margin-bottom: 20px;"></p>
+
+            <h2 class="section-title">Folder Links <button onclick="editFolderLinks()" class="btn-edit"
+                    style="margin-left: 10px;">Edit</button></h2>
+            <div class="folder-links" id="folderLinks"></div>
+        </div>
+
+        <div class="edit-history">
+            <h3>Edit History</h3>
+            <div id="editHistoryContainer"></div>
+        </div>
+    </div>
+
+    <div id="pocModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-modal" onclick="closePocModal()">&times;</span>
+            <h2 id="pocModalTitle">Add POC</h2>
+            <form id="pocForm">
+                <div class="form-group">
+                    <label for="pocName">Name *</label>
+                    <input type="text" id="pocName" required>
+                </div>
+                <div class="form-group">
+                    <label for="pocNumber">Phone Number *</label>
+                    <input type="text" id="pocNumber" required>
+                </div>
+                <div class="form-group">
+                    <label for="pocEmail">Email</label>
+                    <input type="email" id="pocEmail">
+                </div>
+                <div class="form-group">
+                    <label for="pocDesignation">Designation</label>
+                    <input type="text" id="pocDesignation">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-success">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closePocModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="remarksModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-modal" onclick="closeRemarksModal()">&times;</span>
+            <h2>Remarks</h2>
+            <form id="remarksForm" onsubmit="saveRemarks(event)">
+                <div class="form-group">
+                    <textarea id="remarksText" rows="6" style="width: 100%; padding: 10px;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-success">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeRemarksModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="additionalPurchaseModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-modal" onclick="closeAdditionalPurchaseModal()">&times;</span>
+            <h2>Add Additional Purchase</h2>
+            <form id="additionalPurchaseForm">
+                <div class="form-group">
+                    <label for="purchaseService">Service *</label>
+                    <select id="purchaseService" required onchange="onPurchaseServiceChange()"
+                        style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; font-size:15px;">
+                        <option value="">-- Select a Service --</option>
+                        <option value="ms365" data-service="Microsoft 365" data-type="Business Basic"
+                            data-our-price="INR 1,425 + GST / user / Year" data-selling-price="460 SAR / User / Year">
+                            Microsoft 365 – Business Basic</option>
+                        <option value="gws" data-service="Google Workspace" data-type="Starter"
+                            data-our-price="INR 1,815 + GST / user / Year" data-selling-price="290 SAR / User / Year">
+                            Google Workspace – Starter</option>
+                        <option value="domain_sa" data-service="Domain Registration" data-type=".sa Domain"
+                            data-our-price="—" data-selling-price="210 SAR">Domain Registration – .sa Domain</option>
+                        <option value="domain_com" data-service="Domain Registration" data-type=".com Domain"
+                            data-our-price="—" data-selling-price="120 SAR">Domain Registration – .com Domain</option>
+                        <option value="windows" data-service="Windows Workstation Original License"
+                            data-type="Genuine Windows OS" data-our-price="20 USD / Device"
+                            data-selling-price="989 SAR">Windows Workstation Original License</option>
+                        <option value="edr" data-service="Endpoint EDR"
+                            data-type="Advanced endpoint detection &amp; response" data-our-price="60 USD (229 SAR)"
+                            data-selling-price="399 SAR">Endpoint EDR – Advanced endpoint detection &amp; response
+                        </option>
+                        <option value="kaspersky" data-service="Kaspersky Antivirus" data-type="Plus"
+                            data-our-price="50 SAR" data-selling-price="250 SAR">Kaspersky Antivirus – Plus</option>
+                        <option value="sanitisation" data-service="Data Sanitisation" data-type="—"
+                            data-our-price="40 USD" data-selling-price="300 SAR">Data Sanitisation</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="purchaseTypeDisplay">Type</label>
+                        <input type="text" id="purchaseTypeDisplay" readonly style="background:#f5f5f5; cursor:default;"
+                            placeholder="Auto-filled">
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseBuyingPrice">Our Price</label>
+                        <input type="text" id="purchaseBuyingPrice" placeholder="Auto-filled (override if needed)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="purchaseSellingPrice">Selling Price</label>
+                    <input type="text" id="purchaseSellingPrice" placeholder="Selling price (override if needed)">
+                </div>
+                <div class="form-group">
+                    <label for="invoiceFile">Invoice File</label>
+                    <input type="file" id="invoiceFile">
+                </div>
+                <div class="form-group">
+                    <label for="purchaseRemarks">Remarks</label>
+                    <textarea id="purchaseRemarks" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-success">Add Purchase</button>
+                <button type="button" class="btn-secondary" onclick="closeAdditionalPurchaseModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editLocationModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-modal" onclick="closeEditLocationModal()">&times;</span>
+            <h2>Edit Location</h2>
+            <form id="editLocationForm" onsubmit="saveLocation(event)">
+                <div class="form-group">
+                    <textarea id="locationText" rows="3" style="width: 100%; padding: 10px;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-success">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeEditLocationModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editQuickNotesModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-modal" onclick="closeEditQuickNotesModal()">&times;</span>
+            <h2>Edit Quick Notes</h2>
+            <form id="editQuickNotesForm" onsubmit="saveQuickNotes(event)">
+                <div class="form-group">
+                    <textarea id="quickNotesText" rows="5" style="width: 100%; padding: 10px;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-success">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeEditQuickNotesModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editFolderLinksModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-modal" onclick="closeEditFolderLinksModal()">&times;</span>
+            <h2>Edit Folder Links</h2>
+            <form id="editFolderLinksForm" onsubmit="saveFolderLinks(event)">
+                <div class="form-group">
+                    <label for="evidenceFolderText">Evidence Folder Link</label>
+                    <input type="url" id="evidenceFolderText" style="width: 100%; padding: 10px;"
+                        placeholder="https://">
+                </div>
+                <div class="form-group">
+                    <label for="reportsFolderText">Reports Folder Link</label>
+                    <input type="url" id="reportsFolderText" style="width: 100%; padding: 10px;" placeholder="https://">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-success">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeEditFolderLinksModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="specialControlRemarksModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-modal" onclick="closeSpecialControlRemarksModal()">&times;</span>
+            <h2 id="specialControlModalTitle">Special Control Remarks</h2>
+            <form id="specialControlRemarksForm" onsubmit="saveSpecialControlRemarks(event)">
+                <div class="form-group">
+                    <textarea id="specialControlRemarks" rows="6" style="width: 100%; padding: 10px;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-success">Save</button>
+                    <button type="button" class="btn-secondary"
+                        onclick="closeSpecialControlRemarksModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="checklistModal" class="modal" style="z-index: 2000;">
+        <div class="modal-content" style="max-width: 1000px; max-height: 90vh; overflow-y: auto;">
+            <span class="close-modal" onclick="closeChecklist()">&times;</span>
+            <h2>📋 CCC Certification Audit Checklist</h2>
+            <p style="color: #666; margin-bottom: 25px;">Track your progress</p>
+            <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="font-weight: bold;">Overall Progress</span>
+                    <span id="checklistProgress" style="font-weight: bold; color: #667eea;">0%</span>
+                </div>
+                <div style="width: 100%; height: 25px; background: #e9ecef; border-radius: 12px; overflow: hidden;">
+                    <div id="progressBar"
+                        style="width: 0%; height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s;">
+                    </div>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: #666;">
+                    <span><span id="checkedCount">0</span> of <span id="totalCount">0</span> items completed</span>
+                    <span id="lastUpdated"></span>
+                </div>
+            </div>
+            <div id="checklistContent"></div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn-secondary" onclick="closeChecklist()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="client-detail-api.js"></script>
+</body>
+
+</html>

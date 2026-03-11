@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="auth-api.js"></script>
+</head>
+
+<body>
+    <!-- Header with user info -->
+    <div class="top-header">
+        <div class="user-info">
+            <span id="userName">User Name</span>
+            <span class="user-role" id="userRole">Role</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>User Management</h1>
+            <a href="dashboard-new.html" class="back-link">← Back to Dashboard</a>
+        </div>
+
+        <!-- Add User Button -->
+        <div style="margin-bottom: 20px;">
+            <button id="addUserBtn" class="btn-success">+ Add New User</button>
+        </div>
+
+        <div class="table-container">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeUserModal()">&times;</span>
+            <h2 id="modalTitle">Add New User</h2>
+
+            <form id="userForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newUserId">User ID *</label>
+                        <input type="text" id="newUserId" required placeholder="e.g., user123">
+                        <small style="color: #666;">Must be unique. Used for login.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="newUserName">Full Name *</label>
+                        <input type="text" id="newUserName" required placeholder="John Doe">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail" placeholder="user@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="newUserRole">Role *</label>
+                        <select id="newUserRole" required onchange="toggleClientSelection()">
+                            <option value="">Select Role</option>
+                            <option value="admin">Admin</option>
+                            <option value="worker">Worker</option>
+                            <option value="client">Client</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="userPassword">Password *</label>
+                    <input type="password" id="userPassword" required placeholder="Enter password">
+                    <small style="color: #666;">Minimum 6 characters recommended.</small>
+                </div>
+
+                <!-- Client selection (shown only for client role) -->
+                <div class="form-group" id="clientSelectionGroup" style="display: none;">
+                    <label for="linkedClient">Link to Client *</label>
+                    <select id="linkedClient">
+                        <option value="">Select Client</option>
+                        <!-- Populated by JavaScript -->
+                    </select>
+                    <small style="color: #666;">This user will only see data for the selected client.</small>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-success">Save User</button>
+                    <button type="button" class="btn-secondary" onclick="closeUserModal()">Cancel</button>
+                </div>
+
+                <div id="formMessage" class="success-message"></div>
+                <div id="formError" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal (simpler - no password change by default) -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEditUserModal()">&times;</span>
+            <h2>Edit User</h2>
+
+            <form id="editUserForm">
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="text" id="editUserId" readonly style="background-color: #f0f0f0;">
+                </div>
+
+                <div class="form-group">
+                    <label for="editUserName">Full Name *</label>
+                    <input type="text" id="editUserName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editUserEmail">Email</label>
+                    <input type="email" id="editUserEmail">
+                </div>
+
+                <div class="form-group">
+                    <label>Role</label>
+                    <input type="text" id="editUserRole" readonly style="background-color: #f0f0f0;">
+                </div>
+
+                <!-- Client selection for client role users -->
+                <div class="form-group" id="editClientSelectionGroup" style="display: none;">
+                    <label for="editLinkedClient">Link to Client *</label>
+                    <select id="editLinkedClient">
+                        <option value="">Select Client</option>
+                        <!-- Populated by JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editUserPassword">New Password (leave blank to keep current)</label>
+                    <input type="password" id="editUserPassword" placeholder="Enter new password to change">
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-success">Update User</button>
+                    <button type="button" class="btn-secondary" onclick="closeEditUserModal()">Cancel</button>
+                </div>
+
+                <div id="editFormMessage" class="success-message"></div>
+                <div id="editFormError" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="user-management.js"></script>
+</body>
+
+</html>
